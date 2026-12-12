@@ -24,6 +24,9 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const PREVIEW = new URLSearchParams(location.search).has("preview");   // live preview inside the site editor
+  let PREVIEW_IMGS = {};
+  const img = (src) => PREVIEW_IMGS[src] || src;
   const myId = store.get("me:id", null) || (() => { const id = uid(); store.set("me:id", id); return id; })();
 
   function toast(msg) {
@@ -55,8 +58,8 @@
     </svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
-  const coverOf = (p) => p.cover || (p.screenshots[0] && p.screenshots[0].src) || art(p.colors, p.title, "cover");
-  const shotSrc = (p, s, i) => s.src || art(p.colors, s.caption || p.title, i);
+  const coverOf = (p) => img(p.cover || (p.screenshots && p.screenshots[0] && p.screenshots[0].src)) || art(p.colors, p.title, "cover");
+  const shotSrc = (p, s, i) => img(s.src) || art(p.colors, s.caption || p.title, i);
   const statusClass = (s) => /released/i.test(s) ? "released" : /hold/i.test(s) ? "hold" : "";
 
   const ICON = {
@@ -102,7 +105,7 @@
      Local mode: stored in this browser (localStorage).
      Giscus mode: public comments via GitHub Discussions (see data.js). */
   const Comments = {
-    giscus: () => SITE.giscus && SITE.giscus.enabled && SITE.giscus.repoId && SITE.giscus.categoryId,
+    giscus: () => !PREVIEW && SITE.giscus && SITE.giscus.enabled && SITE.giscus.repoId && SITE.giscus.categoryId,
     key: (t) => "comments:" + t,
     all: (t) => store.get(Comments.key(t), []),
     save: (t, list) => store.set(Comments.key(t), list),
@@ -112,6 +115,7 @@
       return list.reduce((n, c) => n + 1 + (c.replies || []).length, 0);
     },
     render(thread, title = "Comments") {
+      if (PREVIEW) return `<section class="comments"><h2>${esc(title)}</h2><p class="notice">Comments show up here on the live site.</p></section>`;
       if (Comments.giscus()) {
         return `<section class="comments"><h2>${esc(title)}</h2><div class="giscus-mount" data-term="${esc(thread)}"></div></section>`;
       }
@@ -407,7 +411,7 @@
     },
 
     about() {
-      const avatar = SITE.avatar ? `<img class="avatar-img" src="${esc(SITE.avatar)}" alt="${esc(SITE.name)}">`
+      const avatar = SITE.avatar ? `<img class="avatar-img" src="${esc(img(SITE.avatar))}" alt="${esc(SITE.name)}">`
         : `<div class="avatar lg" style="background:linear-gradient(135deg,var(--accent),var(--pink))">${esc(initials(SITE.name))}</div>`;
       return `<section class="section"><div class="wrap">
         <div class="about-grid">
@@ -546,6 +550,7 @@
   lb.el.addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1); });
 
   /* ---------- router ---------- */
+  let keepScroll = false;
   function router() {
     const raw = location.hash.replace(/^#\/?/, "");
     const [path, anchor] = raw.split("#");
@@ -570,19 +575,44 @@
     document.title = `${route === "home" ? titles.home : (h1 && (route !== "projects" || a === "project") ? h1.textContent : titles[nav] || "Page")} — ${SITE.name}`;
     wire(route);
     if (anchor && document.getElementById(anchor)) document.getElementById(anchor).scrollIntoView();
-    else window.scrollTo(0, 0);
+    else if (!keepScroll) window.scrollTo(0, 0);
+    keepScroll = false;
   }
 
   /* ---------- static chrome ---------- */
+  function chrome() {
   $("#logo-name").textContent = SITE.name;
   $("#footer-name").textContent = SITE.name;
   $("#footer-tagline").textContent = SITE.tagline;
   $("#footer-socials").innerHTML = SITE.socials.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("");
   $("#footer-copy").textContent = `© ${new Date().getFullYear()} ${SITE.name}. Fan/homebrew projects, not affiliated with the original publishers. All trademarks belong to their owners.`;
+  if (!PREVIEW && localStorage.getItem("admin:token")) $("#footer-socials").insertAdjacentHTML("beforeend", `<a href="admin.html">✎ Edit site</a>`);
+  }
+  chrome();
   $(".nav-toggle").onclick = (e) => {
     const open = $("#nav-links").classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", String(open));
   };
   window.addEventListener("hashchange", router);
+
+  if (PREVIEW) {
+    window.addEventListener("message", (e) => {
+      const m = e.data;
+      if (e.origin !== location.origin || !m || m.type !== "cms-preview") return;
+      Object.keys(SITE).forEach((k) => delete SITE[k]); Object.assign(SITE, m.data.SITE);
+      PROJECTS.splice(0, PROJECTS.length, ...m.data.PROJECTS);
+      NEWS.splice(0, NEWS.length, ...m.data.NEWS);
+      DISCUSSIONS.splice(0, DISCUSSIONS.length, ...m.data.DISCUSSIONS);
+      PREVIEW_IMGS = m.imgs || {};
+      chrome();
+      if (m.hash && m.hash !== location.hash) location.hash = m.hash;   // triggers router
+      else { keepScroll = true; router(); }
+    });
+    document.addEventListener("click", (e) => {   // keep visitors' links from leaving the preview
+      const a = e.target.closest("a[href]");
+      if (a && !a.getAttribute("href").startsWith("#")) { e.preventDefault(); if (a.target === "_blank") window.open(a.href, "_blank", "noopener"); }
+    });
+  }
   router();
+  if (PREVIEW && window.parent !== window) window.parent.postMessage({ type: "cms-ready" }, location.origin);
 })();

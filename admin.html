@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Site Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="a-top">
+    <a class="logo" href="./" target="_blank" rel="noopener"><span class="logo-mark">▲</span><span>Site Editor</span></a>
+    <div class="a-status" id="a-status">Loading…</div>
+    <div class="a-actions">
+      <button class="btn sm ghost a-preview-toggle" id="a-preview-toggle">👁 Preview</button>
+      <a class="btn sm ghost" href="./" target="_blank" rel="noopener">View live site ↗</a>
+      <button class="btn sm primary" id="a-publish" disabled>Publish</button>
+    </div>
+  </header>
+
+  <div class="a-body">
+    <nav class="a-side" id="a-side">
+      <button data-sec="profile">👤 <span>Profile</span></button>
+      <button data-sec="projects">🎮 <span>Projects</span></button>
+      <button data-sec="news">📰 <span>News</span></button>
+      <button data-sec="discussions">💬 <span>Discussions</span></button>
+      <button data-sec="settings">⚙️ <span>Settings</span></button>
+    </nav>
+
+    <section class="a-editor" id="a-editor">
+      <div class="empty">Loading your site…</div>
+    </section>
+
+    <section class="a-preview" id="a-preview">
+      <div class="a-preview-bar">
+        <span class="muted">Live preview</span>
+        <div class="a-devices">
+          <button data-dev="desktop" class="active" title="Desktop">🖥</button>
+          <button data-dev="mobile" title="Phone">📱</button>
+        </div>
+        <button class="btn sm ghost a-preview-close" id="a-preview-close">✕</button>
+      </div>
+      <div class="a-frame-wrap"><iframe id="a-frame" src="index.html?preview=1" title="Site preview"></iframe></div>
+    </section>
+  </div>
+
+  <div class="a-modal" id="a-modal" hidden><div class="a-modal-box" id="a-modal-box"></div></div>
+  <input type="file" id="a-file" accept="image/*" hidden>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
