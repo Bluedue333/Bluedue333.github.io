@@ -73,7 +73,7 @@
         <div class="card-top"><span class="chip ${p.type === "Port" ? "port" : "game"}">${esc(p.type)}</span><span class="status ${statusClass(p.status)}">${esc(p.status)}</span></div>
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.short)}</p>
-        <div class="card-foot"><span>${esc(p.platforms.join(" · "))}</span><span>💬 ${n}</span></div>
+        <div class="card-foot"><span>${esc(p.platforms.join(" · "))}</span>${n === "" ? "" : `<span>💬 ${n}</span>`}</div>
       </div></a>`;
   }
   function newsItem(n) {
@@ -82,7 +82,7 @@
     return `<a class="news-item fade-in" href="#/news/${n.id}">
       <img src="${img}" alt="" loading="lazy">
       <div class="nb">
-        <div class="meta"><span class="chip">${esc(n.tag)}</span><span>${fmtDate(n.date)}</span><span>💬 ${Comments.count("news:" + n.id)}</span></div>
+        <div class="meta"><span class="chip">${esc(n.tag)}</span><span>${fmtDate(n.date)}</span>${Comments.giscus() ? "" : `<span>💬 ${Comments.count("news:" + n.id)}</span>`}</div>
         <h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p>
       </div></a>`;
   }
@@ -366,10 +366,11 @@
 
     discussions() {
       const cats = ["General", "Ideas", "Support", "Showcase", ...PROJECTS.map((p) => p.title)];
-      const threads = Threads.all();
+      const threads = Comments.giscus() ? DISCUSSIONS : Threads.all();
+      const ghDisc = `https://github.com/${SITE.giscus.repo}/discussions`;
       return `<section class="section"><div class="wrap" style="max-width:920px">
         <div class="section-head"><div><div class="eyebrow">Community</div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:0">Discussions</h1></div>
-          <button class="btn primary" id="new-thread-btn">+ New discussion</button></div>
+          ${Comments.giscus() ? `<a class="btn primary" href="${ghDisc}/new/choose" target="_blank" rel="noopener">+ New discussion on GitHub</a>` : `<button class="btn primary" id="new-thread-btn">+ New discussion</button>`}</div>
         <form class="form panel new-thread" id="new-thread" hidden>
           <div class="form-row">
             <label>Your name<input name="author" required maxlength="40" value="${esc(store.get("me:name", ""))}"></label>
@@ -383,9 +384,9 @@
           <a class="thread fade-in" href="#/discussions/${t.id}">
             <div><h3>${esc(t.title)}</h3>
               <div class="meta"><span class="chip">${esc(t.category)}</span><span>by ${esc(t.author)}</span><span>${t.ts ? ago(t.ts) : fmtDate(t.date)}</span></div></div>
-            <div class="replies-count"><b>${Comments.count("discussion:" + t.id) || 0}</b><span>replies</span></div>
+            ${Comments.giscus() ? `<span class="muted">→</span>` : `<div class="replies-count"><b>${Comments.count("discussion:" + t.id) || 0}</b><span>replies</span></div>`}
           </a>`).join("")}</div>
-        ${Comments.giscus() ? "" : `<p class="notice" style="margin-top:1.5rem">New discussions and replies are saved in your browser until Giscus is turned on in <code>js/data.js</code>.</p>`}
+        ${Comments.giscus() ? `<p class="notice" style="margin-top:1.5rem">Replies are powered by GitHub Discussions. Sign in with GitHub to post. You can also browse <a href="${ghDisc}" target="_blank" rel="noopener">all discussions on GitHub</a>.</p>` : `<p class="notice" style="margin-top:1.5rem">New discussions and replies are saved in your browser until Giscus is turned on in <code>js/data.js</code>.</p>`}
       </div></section>`;
     },
 
@@ -492,7 +493,7 @@
         $$("#news-list .news-item").forEach((el, i) => el.style.display = t === "All" || sorted[i].tag === t ? "" : "none");
       });
     }
-    if (route === "discussions") {
+    if (route === "discussions" && $("#new-thread-btn")) {
       const form = $("#new-thread");
       $("#new-thread-btn").onclick = () => { form.hidden = false; form.title.focus(); };
       $("#cancel-thread").onclick = () => form.hidden = true;

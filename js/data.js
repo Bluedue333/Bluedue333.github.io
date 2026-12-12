@@ -33,11 +33,11 @@ const SITE = {
        3. Go to https://giscus.app, enter your repo, and copy repoId/categoryId here
        4. Set enabled: true */
   giscus: {
-    enabled: false,
+    enabled: true,
     repo: "Bluedue333/Bluedue333.github.io",
-    repoId: "",
-    category: "General",
-    categoryId: ""
+    repoId: "R_kgDOWQ0y9w",
+    category: "Announcements",
+    categoryId: "DIC_kwDOWQ0y984DNTNy"
   }
 };
 
