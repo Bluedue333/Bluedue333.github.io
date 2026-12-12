@@ -122,29 +122,4 @@ const NEWS = [
   }
 ];
 
-const DISCUSSIONS = [
-  {
-    "id": "welcome",
-    "title": "👋 Welcome — introduce yourself!",
-    "category": "General",
-    "author": "Bluedue333",
-    "date": "2026-12-12",
-    "body": "Say hi, tell everyone what you're playing, and what you'd like to see ported next."
-  },
-  {
-    "id": "port-requests",
-    "title": "What should I port next?",
-    "category": "Ideas",
-    "author": "Bluedue333",
-    "date": "2026-12-12",
-    "body": "Drop your port requests here. What game and what console?"
-  },
-  {
-    "id": "wiiu-help",
-    "title": "Wii U homebrew help & ideas for the GTA V port",
-    "category": "GTA V — Wii U Port",
-    "author": "Bluedue333",
-    "date": "2026-12-12",
-    "body": "Know your way around Wii U homebrew, or have ideas for how to approach this port? Share them here."
-  }
-];
+const DISCUSSIONS = [];
