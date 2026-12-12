@@ -93,7 +93,9 @@
     ).join("")}</div>`;
   }
   const downloadButtons = (p, sm) => `
-    <a class="btn green ${sm ? "sm" : ""}" href="${esc(p.download)}" target="_blank" rel="noopener">${ICON.download} Download ${esc(p.version || "")}</a>
+    ${p.download
+      ? `<a class="btn green ${sm ? "sm" : ""}" href="${esc(p.download)}" target="_blank" rel="noopener">${ICON.download} Download ${esc(p.version || "")}</a>`
+      : `<span class="btn ${sm ? "sm" : ""}" style="opacity:.6;cursor:default" title="No release has been published yet">${ICON.download} No release yet</span>`}
     <a class="btn ${sm ? "sm" : ""}" href="${esc(p.github)}" target="_blank" rel="noopener">${ICON.github} View on GitHub</a>`;
 
   /* ---------- comments engine ----------
@@ -242,10 +244,8 @@
             <a class="btn" href="${esc(SITE.github)}" target="_blank" rel="noopener">${ICON.github} GitHub</a>
           </div>
           <div class="stats">
-            <div class="stat"><b>${games}</b><span>Games</span></div>
-            <div class="stat"><b>${ports}</b><span>Ports</span></div>
-            <div class="stat"><b>${PROJECTS.filter((p) => /released/i.test(p.status)).length}</b><span>Released</span></div>
-            <div class="stat"><b>${NEWS.length}</b><span>News posts</span></div>
+            ${[[games, "Games"], [ports, "Ports"], [PROJECTS.filter((p) => /released/i.test(p.status)).length, "Released"], [NEWS.length, "News posts"]]
+              .filter(([n]) => n > 0).map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}
           </div>
         </div>
         ${featured ? `<a class="hero-card fade-in" href="#/project/${featured.id}">
@@ -322,7 +322,7 @@
             ${Comments.render("project:" + p.id)}
           </div>
           <aside>
-            <div class="panel download-box"><h3>Download</h3>${downloadButtons(p)}<p class="muted" style="font-size:.82rem;margin:.3rem 0 0">Builds are hosted on GitHub Releases.</p></div>
+            <div class="panel download-box"><h3>Download</h3>${downloadButtons(p)}<p class="muted" style="font-size:.82rem;margin:.3rem 0 0">${p.download ? "Builds are hosted on GitHub Releases." : "Builds will appear here once a release is published on GitHub."}</p></div>
             <div class="panel"><h3>Info</h3><ul class="info-list">
               <li><span>Status</span><span class="status ${statusClass(p.status)}">${esc(p.status)}</span></li>
               <li><span>Version</span><span>${esc(p.version)}</span></li>
@@ -413,14 +413,13 @@
           <div class="side panel fade-in">
             ${avatar}
             <h2 style="margin:0">${esc(SITE.name)}</h2>
-            <p class="muted" style="margin:.2rem 0 1rem">${esc(SITE.handle)} · ${esc(SITE.location)}</p>
+            <p class="muted" style="margin:.2rem 0 1rem">${esc([SITE.handle, SITE.location].filter(Boolean).join(" · "))}</p>
             <div class="social-list">${SITE.socials.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} <span>↗</span></a>`).join("")}</div>
           </div>
           <div class="fade-in">
             <div class="eyebrow">About me</div>
             <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(SITE.tagline)}</h1>
-            <div class="prose">${paras(SITE.intro)}
-              <p>I love taking games apart to see how they tick — whether that's building something brand new or getting an old favourite running on hardware it was never meant for. All of my ports are built from open-source code, and builds are always free on GitHub.</p></div>
+            <div class="prose">${paras(SITE.intro)}${SITE.about ? paras(SITE.about) : ""}</div>
             <h2 style="font-size:1.3rem;margin-top:2rem">Skills & tools</h2>
             <div class="skills">${SITE.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
             <h2 style="font-size:1.3rem;margin-top:2rem">What I've made</h2>
@@ -437,7 +436,7 @@
         <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Let's talk</h1>
         <p class="muted" style="max-width:36rem">Questions about a build, collaboration ideas, or port requests — send a message and I'll get back to you.</p>
         <div class="two-col" style="margin-top:1.5rem">
-          <form class="form panel" id="contact-form">
+          ${SITE.email || SITE.formspreeEndpoint ? `<form class="form panel" id="contact-form">
             <div class="form-row">
               <label>Name<input name="name" required maxlength="60"></label>
               <label>Email<input name="email" type="email" required maxlength="120"></label>
@@ -445,10 +444,14 @@
             <label>Subject<select name="subject"><option>General question</option><option>Bug report</option><option>Port request</option><option>Collaboration</option><option>Other</option></select></label>
             <label>Message<textarea name="message" required maxlength="5000" style="min-height:160px"></textarea></label>
             <button class="btn primary" style="justify-self:start">Send message</button>
-          </form>
+          </form>` : `<div class="panel">
+            <h3>Best way to reach me</h3>
+            <p class="prose" style="margin-top:0">Post in the discussions or comment on a project. I read everything there. For bugs or code contributions, open an issue on GitHub.</p>
+            <div class="btn-row"><a class="btn primary" href="#/discussions">Open discussions</a><a class="btn" href="${esc(SITE.github)}" target="_blank" rel="noopener">${ICON.github} GitHub</a></div>
+          </div>`}
           <aside>
             <div class="panel"><h3>Elsewhere</h3><div class="social-list">
-              <a href="mailto:${esc(SITE.email)}">Email <span>${esc(SITE.email)}</span></a>
+              ${SITE.email ? `<a href="mailto:${esc(SITE.email)}">Email <span>${esc(SITE.email)}</span></a>` : ""}
               ${SITE.socials.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} <span>↗</span></a>`).join("")}
             </div></div>
           </aside>
@@ -466,7 +469,7 @@
   function wire(route) {
     Comments.mount(app);
 
-    if (route === "projects") {
+    if (route === "projects" && $("#project-grid")) {
       let type = "All", q = "";
       const apply = () => {
         let shown = 0;
@@ -501,7 +504,7 @@
         location.hash = "#/discussions/" + t.id;
       };
     }
-    if (route === "contact") {
+    if (route === "contact" && $("#contact-form")) {
       $("#contact-form").onsubmit = async (e) => {
         e.preventDefault();
         const f = e.target, data = Object.fromEntries(new FormData(f));
@@ -574,7 +577,7 @@
   $("#footer-name").textContent = SITE.name;
   $("#footer-tagline").textContent = SITE.tagline;
   $("#footer-socials").innerHTML = SITE.socials.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("");
-  $("#footer-copy").textContent = `© ${new Date().getFullYear()} ${SITE.name}. All projects are fan/homebrew works unless noted.`;
+  $("#footer-copy").textContent = `© ${new Date().getFullYear()} ${SITE.name}. Fan/homebrew projects, not affiliated with the original publishers. All trademarks belong to their owners.`;
   $(".nav-toggle").onclick = (e) => {
     const open = $("#nav-links").classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", String(open));
